@@ -18,6 +18,9 @@ export default defineConfig({
     }) as PluginOption,
     VitePWA({
       registerType: 'autoUpdate', // 업데이트되면 자동으로 새 버전 적용
+      workbox: {
+        navigateFallbackDenylist: [/^\/mcp\/connect\/?(?:\?|$)/],
+      },
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       manifest: {
         name: "Leetaesk's Archive",
