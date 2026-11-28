@@ -32,6 +32,7 @@ export const useGetPostById = (params: GetPostByIdRequestDto) => {
     queryKey: QUERY_KEY.posts.BY_POST_ID(params.postId),
     queryFn: () => getPostById(params),
     initialData: params.initialData,
+    refetchOnMount: !params.initialData,
     enabled: !!params.postId && !isNaN(params.postId),
   });
 };

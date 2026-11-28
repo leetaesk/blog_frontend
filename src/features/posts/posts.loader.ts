@@ -17,8 +17,7 @@ export const getPostByIdLoader =
     }
 
     try {
-      // 캐시를 확인하고 데이터가 없으면 queryFn을 실행하여 데이터를 가져옵니다.
-      return await queryClient.ensureQueryData({
+      return await queryClient.fetchQuery({
         queryKey: QUERY_KEY.posts.BY_POST_ID(postId),
         queryFn: () => getPostById({ postId }),
       });

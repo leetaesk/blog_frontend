@@ -7,6 +7,7 @@ import useUserStore from '@/store/useUserStore';
 import ArchiveLikedByMeSection from '@/ui/Mypage/components/ArchiveLikedByMeSection';
 import CommentsCreatedByMeSection from '@/ui/Mypage/components/CommentsCreatedByMeSection';
 import OpenMenuBar from '@/ui/Mypage/components/OpenMenuBar';
+import PostVisibilitySection from '@/ui/Mypage/components/PostVisibilitySection';
 import UpdateProfileSection from '@/ui/Mypage/components/UpdateProfileSection';
 
 const MyPage = () => {
@@ -15,6 +16,8 @@ const MyPage = () => {
   const [isOpenUpdateProfile, setIsOpenUpdateProfile] = useState<boolean>(false);
   const [isOpenLikedPost, setIsOpenLikedPost] = useState<boolean>(false);
   const [isOpenpostedComment, setIsOpenpostedComment] = useState<boolean>(false);
+
+  const [managePosts, setManagePosts] = useState(false);
 
   const { mutate: kakaoLogout } = useKakaoLogoutMutation();
 
@@ -49,6 +52,13 @@ const MyPage = () => {
         {/* 2. 메뉴 목록 섹션 */}
         <section>
           <ul className="space-y-2">
+            {userInfo?.role === 'admin' && (
+              <li>
+                <OpenMenuBar title="게시글 공개 설정" isOpen={managePosts} onClick={setManagePosts}>
+                  {managePosts && <PostVisibilitySection />}
+                </OpenMenuBar>
+              </li>
+            )}
             <li>
               <OpenMenuBar
                 title={'프로필 수정'}

@@ -17,6 +17,7 @@ import { queryClient } from '@/lib/react-query';
 import ArchivePage from '@/ui/Archive/ArchivePage';
 import LoginPage from '@/ui/Login/LoginPage';
 import MainPage from '@/ui/Main/MainPage';
+import ConnectPage from '@/ui/Mcp/ConnectPage';
 import MyPage from '@/ui/Mypage/MyPage';
 import NotFoundPage from '@/ui/NotFoundPage';
 import { isAdminLoader, isGuestLoader, isLoginLoader } from '@/utils/userRoleLoader';
@@ -88,6 +89,10 @@ const router = createBrowserRouter([
               </Suspense>
             ),
             loader: isAdminLoader,
+          },
+          {
+            path: '/mcp/connect',
+            element: <ConnectPage />,
           },
           {
             path: ROUTES.MYPAGE,
