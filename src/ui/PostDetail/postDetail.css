@@ -186,6 +186,15 @@ html.dark {
    Images & Media
    ========================================================================== */
 
+.post-content img[role="button"] {
+  cursor: zoom-in;
+}
+
+.post-content img[role="button"]:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
 .post-content img {
   max-width: 100%;
   height: auto;

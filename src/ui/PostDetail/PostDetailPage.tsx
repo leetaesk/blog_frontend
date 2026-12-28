@@ -1,4 +1,3 @@
-import DOMPurify from 'dompurify';
 import { Helmet } from 'react-helmet-async';
 import toast from 'react-hot-toast';
 // ✨ 1. Helmet 임포트
@@ -14,6 +13,7 @@ import { useDeletePost, useGetPostById } from '@/features/posts/posts.hook';
 import useUserStore from '@/store/useUserStore';
 import CommentSection from '@/ui/PostDetail/components/CommentSection';
 import LikeButton from '@/ui/PostDetail/components/LikeButton';
+import PostContent from '@/ui/PostDetail/components/PostContent';
 import '@/ui/PostDetail/postDetail.css';
 
 /**
@@ -160,10 +160,7 @@ const PostDetailPage = () => {
           </div>
         </div>
 
-        <div
-          className="prose prose-lg post-content dark:prose-invert prose-p:text-textDark dark:prose-p:text-textWhite prose-h3:text-textDark dark:prose-h3:text-textWhite prose-strong:text-textDark dark:prose-strong:text-textWhite max-w-none"
-          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }}
-        />
+        <PostContent key={post.id} content={post.content} />
 
         <div className="mt-10 border-t border-gray-200 pt-6 dark:border-gray-700">
           <div className="flex flex-wrap items-center justify-between gap-4">
