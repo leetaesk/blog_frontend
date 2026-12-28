@@ -13,17 +13,7 @@ export default defineConfig({
     {
       name: 'local-crop-source',
       configureServer(server) {
-        server.middlewares.use('/api/crop-source', async (req, res, next) => {
-          try {
-            const response = await cropSource(
-              new Request(new URL(req.url!, 'http://localhost'), { method: req.method }),
-            );
-            res.writeHead(response.status, Object.fromEntries(response.headers));
-            res.end(Buffer.from(await response.arrayBuffer()));
-          } catch (error) {
-            next(error);
-          }
-        });
+        server.middlewares.use('/api/crop-source', cropSource);
       },
     },
     react(),
