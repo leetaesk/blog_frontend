@@ -27,6 +27,11 @@ export default function UsersPage() {
   const [search, setSearch] = useState('');
   const [friends, setFriends] = useState(false);
   const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<number[]>([]);
+  function changePage(next: number) {
+    setSelected([]);
+    setPage(next);
+  }
   const client = useQueryClient();
   const list = useQuery({
     queryKey: ['adminUsers', search, friends, page],
@@ -41,21 +46,40 @@ export default function UsersPage() {
     retry: false,
     gcTime: 0,
   });
+  const members = list.data?.users.filter((user) => user.role === 'user') ?? [];
+  const checked = members.filter((user) => selected.includes(user.id));
+  const allChecked = members.length > 0 && checked.length === members.length;
   const update = useMutation({
-    mutationFn: async (user: Member) =>
-      axiosPrivateInstance.patch(endpoint + '/' + user.id + '/friend', {
-        isFriend: !user.isFriend,
-      }),
-    onSuccess: async (_, user) => {
+    mutationFn: async (payload: { userIds: number[]; isFriend: boolean }) =>
+      (await axiosPrivateInstance.patch<{ changedCount: number }>(endpoint + '/friends', payload))
+        .data,
+    onSuccess: async ({ changedCount }, { userIds, isFriend }) => {
       toast.success(
-        user.nickname +
-          (user.isFriend ? ' 님을 친구에서 해제했습니다.' : ' 님을 친구로 지정했습니다.'),
+        changedCount
+          ? `${changedCount}명을 ${isFriend ? '친구로 지정했습니다.' : '친구에서 해제했습니다.'}`
+          : '이미 설정된 상태입니다.',
       );
-      if (friends && page > 1 && list.data?.users.length === 1) setPage(page - 1);
+      setSelected([]);
+      if (friends && page > 1 && members.length === userIds.length && !list.data?.hasNext)
+        changePage(page - 1);
       await client.invalidateQueries({ queryKey: ['adminUsers'] });
     },
-    onError: () => toast.error('친구 설정을 변경하지 못했습니다. 다시 시도해 주세요.'),
+    onError: (error) =>
+      toast.error(error.message || '친구 설정을 변경하지 못했습니다. 다시 시도해 주세요.'),
   });
+  function changeFriends(users: Member[], isFriend: boolean) {
+    const targets = users.filter((user) => user.isFriend !== isFriend);
+    if (!targets.length) return;
+    const who =
+      targets.length === 1
+        ? `${targets[0].nickname} (#${targets[0].id}) 님`
+        : `선택한 회원 중 ${targets.length}명`;
+    const message = isFriend
+      ? '친구로 지정할까요? 모든 친구 공개 글을 읽을 수 있게 됩니다.'
+      : '친구에서 해제할까요? 친구 공개 글을 더 이상 읽을 수 없습니다.';
+    if (window.confirm(who + '을 ' + message))
+      update.mutate({ userIds: targets.map((user) => user.id), isFriend });
+  }
   if (!admin) return <Navigate to="/" replace />;
   return (
     <section className="text-foreground mx-auto my-6 w-full max-w-4xl px-4 sm:my-12">
@@ -80,7 +104,7 @@ export default function UsersPage() {
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
-                setPage(1);
+                changePage(1);
               }}
               className="border-border bg-background min-h-12 w-full rounded-md border pr-3 pl-10 text-base"
             />
@@ -92,7 +116,7 @@ export default function UsersPage() {
               checked={friends}
               onChange={(e) => {
                 setFriends(e.target.checked);
-                setPage(1);
+                changePage(1);
               }}
             />
             친구만 보기
@@ -118,61 +142,117 @@ export default function UsersPage() {
                 : '아직 가입한 회원이 없습니다.'}
           </p>
         ) : (
-          <ul className="divide-border divide-y">
-            {list.data.users.map((user) => (
-              <li key={user.id} className="flex items-center justify-between gap-3 py-4">
-                <div className="min-w-0 break-words">
-                  <strong className="text-lg">{user.nickname}</strong>{' '}
-                  <span className="text-sm text-gray-600 dark:text-gray-300">#{user.id}</span>
-                  {user.email && (
-                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{user.email}</p>
-                  )}
-                </div>
-                {user.role === 'admin' ? (
-                  <span className="shrink-0 px-4">관리자</span>
-                ) : (
-                  <button
-                    className={clsx(
-                      button,
-                      'shrink-0',
-                      !user.isFriend &&
-                        'bg-primary text-primary-foreground hover:bg-primary hover:opacity-90',
-                    )}
-                    aria-label={
-                      user.nickname + ' #' + user.id + (user.isFriend ? ' 친구 해제' : ' 친구 지정')
-                    }
-                    onClick={() => {
-                      const action = user.isFriend
-                        ? '친구에서 해제할까요? 이 회원은 친구 공개 글을 더 이상 읽을 수 없습니다.'
-                        : '친구로 지정할까요? 이 회원은 모든 친구 공개 글을 읽을 수 있습니다.';
-                      if (window.confirm(user.nickname + ' (#' + user.id + ') 님을 ' + action))
-                        update.mutate(user);
+          <>
+            {members.length > 0 && (
+              <div className="border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b py-2">
+                <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                  <input
+                    type="checkbox"
+                    className="accent-primary size-4"
+                    checked={allChecked}
+                    ref={(el) => {
+                      if (el) el.indeterminate = checked.length > 0 && !allChecked;
                     }}
+                    onChange={() => setSelected(allChecked ? [] : members.map((user) => user.id))}
+                  />
+                  이 페이지 전체 선택
+                </label>
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <span aria-live="polite" className="mr-1">
+                    {checked.length}명 선택
+                  </span>
+                  <button
+                    className={button}
+                    disabled={!checked.some((user) => !user.isFriend)}
+                    onClick={() => changeFriends(checked, true)}
                   >
-                    {update.isPending && update.variables.id === user.id
-                      ? '변경 중…'
-                      : user.isFriend
-                        ? '친구 해제'
-                        : '친구 지정'}
+                    친구 일괄 지정
                   </button>
-                )}
-              </li>
-            ))}
-          </ul>
+                  <button
+                    className={button}
+                    disabled={!checked.some((user) => user.isFriend)}
+                    onClick={() => changeFriends(checked, false)}
+                  >
+                    친구 일괄 해제
+                  </button>
+                </div>
+              </div>
+            )}
+            <ul className="divide-border divide-y">
+              {list.data.users.map((user) => (
+                <li key={user.id} className="flex items-center justify-between gap-3 py-4">
+                  {user.role === 'user' && (
+                    <input
+                      type="checkbox"
+                      id={'member-' + user.id}
+                      aria-label={user.nickname + ' #' + user.id + ' 선택'}
+                      className="accent-primary size-4 shrink-0"
+                      checked={selected.includes(user.id)}
+                      onChange={(e) =>
+                        setSelected(
+                          e.target.checked
+                            ? [...selected, user.id]
+                            : selected.filter((id) => id !== user.id),
+                        )
+                      }
+                    />
+                  )}
+                  <label
+                    htmlFor={user.role === 'user' ? 'member-' + user.id : undefined}
+                    className={clsx(
+                      'min-w-0 flex-1 break-words',
+                      user.role === 'user' ? 'cursor-pointer' : 'pl-7',
+                    )}
+                  >
+                    <strong className="text-lg">{user.nickname}</strong>{' '}
+                    <span className="text-sm text-gray-600 dark:text-gray-300">#{user.id}</span>
+                    {user.email && (
+                      <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{user.email}</p>
+                    )}
+                  </label>
+                  {user.role === 'admin' ? (
+                    <span className="shrink-0 px-4">관리자</span>
+                  ) : (
+                    <button
+                      className={clsx(
+                        button,
+                        'shrink-0',
+                        !user.isFriend &&
+                          'bg-primary text-primary-foreground hover:bg-primary hover:opacity-90',
+                      )}
+                      aria-label={
+                        user.nickname +
+                        ' #' +
+                        user.id +
+                        (user.isFriend ? ' 친구 해제' : ' 친구 지정')
+                      }
+                      onClick={() => changeFriends([user], !user.isFriend)}
+                    >
+                      {update.isPending && update.variables.userIds.includes(user.id)
+                        ? '변경 중…'
+                        : user.isFriend
+                          ? '친구 해제'
+                          : '친구 지정'}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
         {(page > 1 || list.data?.hasNext) && (
           <nav
             aria-label="회원 목록 페이지"
             className="mt-4 flex items-center justify-center gap-4"
           >
-            <button className={button} disabled={page === 1} onClick={() => setPage(page - 1)}>
+            <button className={button} disabled={page === 1} onClick={() => changePage(page - 1)}>
               이전
             </button>
             {page}
             <button
               className={button}
               disabled={!list.data?.hasNext}
-              onClick={() => setPage(page + 1)}
+              onClick={() => changePage(page + 1)}
             >
               다음
             </button>
