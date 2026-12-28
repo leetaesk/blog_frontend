@@ -16,6 +16,22 @@ interface PostEditorProps {
   onChange: (html: string) => void;
 }
 
+// BlockNote는 일반 HTML의 빈 <p>를 건너뛴다. 불러올 때만 빈 문단을
+// BlockNote 내부 형식으로 감싸서 줄바꿈 문자 없이 빈 블록으로 복원한다.
+function preserveEmptyParagraphs(html: string) {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  for (const paragraph of template.content.querySelectorAll('p:empty')) {
+    if (paragraph.parentNode !== template.content) continue;
+    const block = document.createElement('div');
+    block.dataset.contentType = 'paragraph';
+    paragraph.classList.add('bn-inline-content');
+    paragraph.replaceWith(block);
+    block.append(paragraph);
+  }
+  return template.innerHTML;
+}
+
 /**
  * BlockNote 기반 노션 스타일 에디터.
  * - 슬래시(/) 메뉴, 블록 드래그, 이미지 클립보드 붙여넣기 지원
@@ -46,7 +62,7 @@ const PostEditor = ({ value, onChange }: PostEditorProps) => {
     let cancelled = false;
     (async () => {
       if (!value || !value.trim()) return;
-      const blocks = await editor.tryParseHTMLToBlocks(value);
+      const blocks = await editor.tryParseHTMLToBlocks(preserveEmptyParagraphs(value));
       if (!cancelled) editor.replaceBlocks(editor.document, blocks);
     })();
 
