@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 
+import { type Visibility, visibilityLabels, visibilityOptions } from '@/constants/visibility';
 import { axiosPrivateInstance } from '@/lib/axiosInstance';
 
-type Post = { id: number; title: string; isPrivate: boolean };
+type Post = { id: number; title: string; visibility: Visibility };
 type Page = { posts: Post[]; nextBeforeId: number | null };
 const url = '/api/posts/visibility';
 const button = 'rounded-md border border-current px-3 py-2 text-sm disabled:opacity-40';
@@ -21,16 +22,16 @@ export default function PostVisibilitySection() {
     gcTime: 0,
   });
   const update = useMutation({
-    mutationFn: async (isPrivate: boolean) =>
+    mutationFn: async (visibility: Visibility) =>
       (
         await axiosPrivateInstance.patch<{ changedCount: number }>(url, {
           postIds: selected,
-          isPrivate,
+          visibility,
         })
       ).data,
-    onSuccess: async ({ changedCount }, isPrivate) => {
+    onSuccess: async ({ changedCount }, visibility) => {
       setSelected([]);
-      toast.success(`${changedCount}개 글을 ${isPrivate ? '비공개' : '공개'}로 변경했습니다.`);
+      toast.success(`${changedCount}개 글을 ${visibilityLabels[visibility]}로 변경했습니다.`);
       await client.invalidateQueries({
         predicate: ({ queryKey }) =>
           ['postVisibility', 'posts', 'post', 'comments', 'categories'].includes(
@@ -80,24 +81,24 @@ export default function PostVisibilitySection() {
               <span aria-live="polite" className="text-sm">
                 {selected.length}개 선택
               </span>
-              {[true, false].map((isPrivate) => (
+              {visibilityOptions.map((visibility) => (
                 <button
-                  key={String(isPrivate)}
+                  key={visibility}
                   className={button}
                   disabled={
                     !posts.some(
-                      (post) => selected.includes(post.id) && post.isPrivate !== isPrivate,
+                      (post) => selected.includes(post.id) && post.visibility !== visibility,
                     )
                   }
                   onClick={() => {
-                    const label = isPrivate ? '비공개' : '공개';
+                    const label = visibilityLabels[visibility];
                     if (
                       window.confirm(`선택한 게시글 ${selected.length}개를 ${label}로 설정할까요?`)
                     )
-                      update.mutate(isPrivate);
+                      update.mutate(visibility);
                   }}
                 >
-                  {isPrivate ? '비공개로' : '공개로'}
+                  {visibilityLabels[visibility]}
                 </button>
               ))}
             </div>
@@ -119,7 +120,7 @@ export default function PostVisibilitySection() {
                   />
                   <span className="min-w-0 flex-1 break-words">{post.title}</span>
                   <span className="shrink-0 text-sm text-gray-600 dark:text-gray-300">
-                    {post.isPrivate ? '비공개' : '공개'}
+                    {visibilityLabels[post.visibility]}
                   </span>
                 </label>
               </li>

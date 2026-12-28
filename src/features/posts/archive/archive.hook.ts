@@ -12,6 +12,8 @@ export const useGetPosts = (params: GetPostsRequestDto) => {
   return useQuery({
     queryKey: QUERY_KEY.posts.ARCHIVE(params),
     queryFn: () => getPosts(params),
+    gcTime: 0,
+    refetchOnWindowFocus: true,
     select: (data) => ({
       posts: data.posts,
       pagination: data.pagination,
@@ -24,6 +26,8 @@ export const useGetPostsLikedByMe = (params: GetPostsLikedByMeRequestDto) => {
   return useQuery({
     queryKey: QUERY_KEY.posts.ARCHIVE_LIKED_BY_ME(params),
     queryFn: () => getPostsLikedByMe(params),
+    gcTime: 0,
+    refetchOnWindowFocus: true,
     enabled: !!userInfo,
     select: (data) => ({
       posts: data.posts,

@@ -1,3 +1,4 @@
+import type { Visibility } from '@/constants/visibility';
 import type { CommonResponseDto } from '@/types/CommonResponseDto';
 import type { Author, Category, PostData, Tag } from '@/types/CommonTypes';
 
@@ -8,6 +9,7 @@ export type GetPostByIdRequestDto = {
 };
 
 export type GetPostByIdResultType = {
+  visibility: Visibility;
   id: number;
   title: string;
   content: string;
@@ -51,6 +53,7 @@ export type GetPostForEditRequestDto = {
 };
 
 export type GetPostForEditResultType = {
+  visibility: Visibility;
   title: string;
   content: string; //  본문 HTML (BlockNote 직렬화 결과)
   summary: string | null;
@@ -71,6 +74,7 @@ export type GetPostForEditResponseDto = CommonResponseDto<GetPostForEditResultTy
 
 // 임시글 저장 요청 본문. 작성 도중이라 모든 값이 미완성일 수 있음.
 export type DraftPayload = {
+  visibility: Visibility;
   title: string;
   content: string; // 본문 HTML
   categoryId: number | null;

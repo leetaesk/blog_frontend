@@ -6,7 +6,9 @@ import { ZodError } from 'zod';
 
 import PostEditor from '@/components/PostEditor';
 import ThumbnailInput from '@/components/ThumbnailInput';
+import VisibilityField from '@/components/VisibilityField';
 import { urlFor } from '@/constants/routes';
+import type { Visibility } from '@/constants/visibility';
 import { useGetPostForEdit, useUpdatePost } from '@/features/posts/posts.hook';
 import { postPostSchema } from '@/features/posts/posts.schema';
 import CategoryInput from '@/ui/PostDetail/components/CategoryInput';
@@ -23,6 +25,7 @@ const UpdatePostPage = () => {
 
   const { mutate: updatePost, isPending } = useUpdatePost();
 
+  const [visibility, setVisibility] = useState<Visibility>('public');
   const [title, setTitle] = useState<string>('');
   const [content, setContent] = useState<string>('');
   const [categoryId, setCategoryId] = useState<number>(0);
@@ -35,6 +38,7 @@ const UpdatePostPage = () => {
 
   useEffect(() => {
     if (post) {
+      setVisibility(post.visibility);
       setTitle(post.title);
       setContent(post.content);
       setCategoryId(post.categoryId || 0);
@@ -57,6 +61,7 @@ const UpdatePostPage = () => {
 
     // 2. DTO 객체 구성
     const postData = {
+      visibility,
       title: title.trim(),
       content: content?.trim(),
       ...(categoryId && { categoryId: Number(categoryId) }),
@@ -71,7 +76,12 @@ const UpdatePostPage = () => {
 
       // 훅 실행
       updatePost(
-        { postId, ...validatedData },
+        {
+          postId,
+          ...validatedData,
+          // 다른 창에서 공개 범위가 바뀌었을 때 본문 수정만으로 되돌리지 않는다.
+          visibility: visibility === post?.visibility ? undefined : visibility,
+        },
         {
           onSuccess: (data) => {
             toast.success('게시글 수정이 완료되었습니다.');
@@ -132,6 +142,7 @@ const UpdatePostPage = () => {
 
         {/* 카테고리 */}
         <CategoryInput value={categoryId} onChange={setCategoryId} />
+        <VisibilityField value={visibility} onChange={setVisibility} />
 
         {/* 요약 */}
         <div>

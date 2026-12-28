@@ -6,10 +6,10 @@ import type {
   GetPostsResponseDto,
   GetPostsResultType,
 } from '@/features/posts/archive/archive.dto';
-import { axiosInstance, axiosPrivateInstance } from '@/lib/axiosInstance';
+import { axiosPrivateInstance } from '@/lib/axiosInstance';
 
 export const getPosts = async (params: GetPostsRequestDto): Promise<GetPostsResultType> => {
-  const response = await axiosInstance.get<GetPostsResponseDto>('/api/posts', {
+  const response = await axiosPrivateInstance.get<GetPostsResponseDto>('/api/posts', {
     params,
   });
 

@@ -33,6 +33,7 @@ export const useGetPostById = (params: GetPostByIdRequestDto) => {
     queryFn: () => getPostById(params),
     initialData: params.initialData,
     refetchOnMount: !params.initialData,
+    refetchOnWindowFocus: (query) => query.state.data?.visibility === 'friends',
     enabled: !!params.postId && !isNaN(params.postId),
   });
 };
@@ -49,6 +50,9 @@ export const useUpdatePost = () => {
     onSuccess: (data) => {
       // 게시글 쿼리 갱신
       queryClient.invalidateQueries({ queryKey: QUERY_KEY.posts.BY_POST_ID(data.postId) });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEY.posts.FOR_EDIT(data.postId) });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEY.category.INDEX });
+      queryClient.invalidateQueries({ queryKey: ['postVisibility'] });
       // archive 갱신
       queryClient.invalidateQueries({ queryKey: QUERY_KEY.posts.ALL });
       // alert 후 archive로 이동
@@ -98,12 +102,15 @@ export const useGetPostForEdit = (params: GetPostForEditRequestDto) => {
  * 게시글 작성
  */
 export const usePostPost = () => {
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   return useMutation({
     mutationFn: postPost,
 
     onSuccess: (data) => {
       toast.success(`게시글 작성이 완료되었습니다!`);
+      queryClient.invalidateQueries({ queryKey: QUERY_KEY.posts.ALL });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEY.category.INDEX });
       navigate(urlFor.postDetail(data.postId));
     },
 

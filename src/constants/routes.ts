@@ -4,6 +4,7 @@ export const ROUTES = {
   ARCHIVE: '/archive',
   ABOUTME: '/about',
   MYPAGE: '/my',
+  ADMIN_USERS: '/admin/users',
   POSTS: '/posts',
   POST_DETAIL: '/posts/:postId',
   POST_CREATE: '/posts/create',

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 
 import ChatBubbleIcon from '@/assets/icons/ChatBubbleIcon';
 import { urlFor } from '@/constants/routes';
+import { visibilityLabels } from '@/constants/visibility';
 import type { PostListItem } from '@/types/CommonTypes';
 
 interface PostCardProps {
@@ -86,6 +87,9 @@ const PostCard = ({ post }: PostCardProps) => {
             <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
               {post.category.name}
             </span>
+            {post.visibility !== 'public' && (
+              <span className="text-sm">{visibilityLabels[post.visibility]}</span>
+            )}
           </div>
 
           {/* 제목 */}

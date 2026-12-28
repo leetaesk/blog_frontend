@@ -18,6 +18,7 @@ export const getPostByIdLoader =
 
     try {
       return await queryClient.fetchQuery({
+        staleTime: 0,
         queryKey: QUERY_KEY.posts.BY_POST_ID(postId),
         queryFn: () => getPostById({ postId }),
       });

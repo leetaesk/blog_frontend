@@ -14,12 +14,14 @@ import useUserStore from '@/store/useUserStore';
  */
 export const useKakaoLoginMutation = () => {
   // const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const setUser = useUserStore((s) => s.setUser);
 
   return useMutation({
     mutationFn: (params: KakaoLoginRequestDto) => kakaoLogIn(params),
 
     onSuccess: (data) => {
+      queryClient.clear();
       setUser({
         accessToken: data.accessToken,
         userId: data.userId,

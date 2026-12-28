@@ -14,6 +14,7 @@ import HighlightTheme from '@/components/HighlightTheme';
 import { ROUTES } from '@/constants/routes';
 import { getPostByIdLoader } from '@/features/posts/posts.loader';
 import { queryClient } from '@/lib/react-query';
+import UsersPage from '@/ui/Admin/UsersPage';
 import ArchivePage from '@/ui/Archive/ArchivePage';
 import LoginPage from '@/ui/Login/LoginPage';
 import MainPage from '@/ui/Main/MainPage';
@@ -93,6 +94,11 @@ const router = createBrowserRouter([
           {
             path: '/mcp/connect',
             element: <ConnectPage />,
+          },
+          {
+            path: ROUTES.ADMIN_USERS,
+            element: <UsersPage />,
+            loader: isAdminLoader,
           },
           {
             path: ROUTES.MYPAGE,

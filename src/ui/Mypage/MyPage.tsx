@@ -1,7 +1,11 @@
 import { useState } from 'react';
 
+import { Link } from 'react-router-dom';
+
+import ChevronRightIcon from '@/assets/icons/ChevronRightIcon';
 import { confirm } from '@/components/ConfirmToast';
 import ProfileImage from '@/components/ProfileImage';
+import { ROUTES } from '@/constants/routes';
 import { useKakaoLogoutMutation } from '@/features/Auth/kakaoAuth.hook';
 import useUserStore from '@/store/useUserStore';
 import ArchiveLikedByMeSection from '@/ui/Mypage/components/ArchiveLikedByMeSection';
@@ -54,6 +58,13 @@ const MyPage = () => {
           <ul className="space-y-2">
             {userInfo?.role === 'admin' && (
               <li>
+                <Link
+                  to={ROUTES.ADMIN_USERS}
+                  className="text-textDark dark:text-textWhite flex items-center gap-4 rounded-md p-4 text-2xl font-semibold hover:bg-gray-100 dark:hover:bg-gray-700"
+                >
+                  <ChevronRightIcon />
+                  유저 관리
+                </Link>
                 <OpenMenuBar title="게시글 공개 설정" isOpen={managePosts} onClick={setManagePosts}>
                   {managePosts && <PostVisibilitySection />}
                 </OpenMenuBar>

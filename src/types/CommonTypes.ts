@@ -1,3 +1,5 @@
+import type { Visibility } from '@/constants/visibility';
+
 export type User = 'user' | 'admin';
 
 export type CategoryWithPostCount = {
@@ -20,6 +22,7 @@ export type Comment = {
  * 게시글 작성&수정 시 postDto
  */
 export type PostData = {
+  visibility: Visibility;
   title: string;
   content: string;
   categoryId: number;
@@ -49,6 +52,7 @@ export type Tag = {
 
 // 개별 게시글 정보 타입
 export type PostListItem = {
+  visibility: Visibility;
   id: number;
   title: string;
   summary: string;

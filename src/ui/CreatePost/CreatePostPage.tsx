@@ -7,6 +7,8 @@ import { ZodError } from 'zod';
 import DraftListPanel from '@/components/DraftListPanel';
 import PostEditor from '@/components/PostEditor';
 import ThumbnailInput from '@/components/ThumbnailInput';
+import VisibilityField from '@/components/VisibilityField';
+import type { Visibility } from '@/constants/visibility';
 import type { DraftDetail } from '@/features/posts/posts.dto';
 import { useDeleteDraft, usePostPost, useSaveDraft } from '@/features/posts/posts.hook';
 import { postPostSchema } from '@/features/posts/posts.schema';
@@ -32,6 +34,7 @@ const CreatePostPage = () => {
   const [editorKey, setEditorKey] = useState(0);
 
   // DTO에 매핑되는 상태들
+  const [visibility, setVisibility] = useState<Visibility>('public');
   const [title, setTitle] = useState<string>('');
   const [content, setContent] = useState<string>('');
   const [categoryId, setCategoryId] = useState<number>(0);
@@ -41,6 +44,7 @@ const CreatePostPage = () => {
 
   /** 임시글 목록에서 선택 → 폼에 불러오기 */
   const handleLoadDraft = (draft: DraftDetail) => {
+    setVisibility(draft.visibility ?? 'public');
     setTitle(draft.title || '');
     setContent(draft.content || '');
     setCategoryId(draft.categoryId || 0);
@@ -73,6 +77,7 @@ const CreatePostPage = () => {
       {
         draftId: currentDraftId,
         payload: {
+          visibility,
           title,
           content,
           categoryId: categoryId || null,
@@ -99,6 +104,7 @@ const CreatePostPage = () => {
 
     // 2. DTO 객체 구성 (콘솔 출력용)
     const postData = {
+      visibility,
       title: title.trim(),
       content: content?.trim(),
       ...(categoryId && { categoryId: Number(categoryId) }),
@@ -179,6 +185,7 @@ const CreatePostPage = () => {
 
         {/* 3. 🔽 카테고리 (categoryId) - 기존 select 로직을 통째로 교체 */}
         <CategoryInput value={categoryId} onChange={setCategoryId} />
+        <VisibilityField value={visibility} onChange={setVisibility} />
 
         {/* 4. 요약 (summary) */}
         <div>

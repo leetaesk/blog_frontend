@@ -9,6 +9,7 @@ import EyeIcon from '@/assets/icons/EyeIcon';
 import { confirm } from '@/components/ConfirmToast';
 import ProfileImage from '@/components/ProfileImage';
 import { ROUTES, urlFor } from '@/constants/routes';
+import { visibilityLabels } from '@/constants/visibility';
 import { useDeletePost, useGetPostById } from '@/features/posts/posts.hook';
 import useUserStore from '@/store/useUserStore';
 import CommentSection from '@/ui/PostDetail/components/CommentSection';
@@ -131,6 +132,9 @@ const PostDetailPage = () => {
             >
               {post.category.name}
             </Link>
+          )}
+          {post.visibility !== 'public' && (
+            <span className="ml-2 text-sm">{visibilityLabels[post.visibility]}</span>
           )}
           <h1 className="text-3xl leading-tight font-extrabold tracking-tight md:text-5xl">
             {post.title}

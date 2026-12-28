@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const postPostSchema = z.object({
+  visibility: z.enum(['public', 'friends', 'private']),
   title: z
     .string({
       error: (issue) => {
