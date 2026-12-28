@@ -1,13 +1,51 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import '@blocknote/core/fonts/inter.css';
 import { BlockNoteView } from '@blocknote/mantine';
 import '@blocknote/mantine/style.css';
-import { useCreateBlockNote } from '@blocknote/react';
+import {
+  FormattingToolbar,
+  FormattingToolbarController,
+  getFormattingToolbarItems,
+  useBlockNoteEditor,
+  useComponentsContext,
+  useCreateBlockNote,
+  useEditorState,
+} from '@blocknote/react';
+import { Crop } from 'lucide-react';
 
 import { useUploadImage } from '@/features/images/images.hook';
 import { compressImage } from '@/features/images/images.util';
 import useThemeStore from '@/store/themeStore';
+
+import ImageCropDialog from './ImageCropDialog';
+
+type CropTarget = { id: string; url: string };
+
+function CropButton({ onCrop }: { onCrop: (target: CropTarget) => void }) {
+  const editor = useBlockNoteEditor();
+  const components = useComponentsContext()!;
+  const target = useEditorState({
+    editor,
+    selector: ({ editor }) => {
+      const blocks = editor.getSelection()?.blocks ?? [editor.getTextCursorPosition().block];
+      const block = blocks[0];
+      return blocks.length === 1 && block?.type === 'image' && block.props.url
+        ? { id: block.id, url: block.props.url }
+        : null;
+    },
+  });
+  if (!target) return null;
+  return (
+    <components.FormattingToolbar.Button
+      className="bn-button"
+      mainTooltip="이미지 자르기"
+      label="이미지 자르기"
+      icon={<Crop size={17} />}
+      onClick={() => onCrop(target)}
+    />
+  );
+}
 
 interface PostEditorProps {
   /** 초기 본문 (HTML). 최초 마운트 시 1회만 에디터에 반영됩니다. */
@@ -52,6 +90,16 @@ const PostEditor = ({ value, onChange }: PostEditorProps) => {
   );
 
   const editor = useCreateBlockNote({ uploadFile });
+  const [target, setTarget] = useState<CropTarget | null>(null);
+  const toolbar = useCallback(
+    () => (
+      <FormattingToolbar>
+        <CropButton onCrop={setTarget} />
+        {getFormattingToolbarItems()}
+      </FormattingToolbar>
+    ),
+    [],
+  );
 
   // 최초 1회: 전달받은 HTML을 블록으로 파싱해 에디터에 주입
   const didInit = useRef(false);
@@ -80,10 +128,29 @@ const PostEditor = ({ value, onChange }: PostEditorProps) => {
   return (
     <div className="rounded-lg-md border-border bg-card overflow-hidden border">
       <BlockNoteView
+        formattingToolbar={false}
         editor={editor}
         onChange={handleChange}
         theme={currentTheme === 'dark' ? 'dark' : 'light'}
-      />
+      >
+        <FormattingToolbarController formattingToolbar={toolbar} />
+      </BlockNoteView>
+      {target && (
+        <ImageCropDialog
+          url={target.url}
+          onClose={() => {
+            setTarget(null);
+            editor.focus();
+          }}
+          onApply={async (file) => {
+            const url = await uploadFile(file);
+            const block = editor.getBlock(target.id);
+            if (block?.type !== 'image' || block.props.url !== target.url)
+              throw new Error('Image changed');
+            editor.updateBlock(block, { type: 'image', props: { url } });
+          }}
+        />
+      )}
     </div>
   );
 };

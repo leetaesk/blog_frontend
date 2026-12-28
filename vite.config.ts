@@ -5,9 +5,27 @@ import { visualizer } from 'rollup-plugin-visualizer';
 import { type PluginOption, defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+import cropSource from './api/crop-source';
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    {
+      name: 'local-crop-source',
+      configureServer(server) {
+        server.middlewares.use('/api/crop-source', async (req, res, next) => {
+          try {
+            const response = await cropSource(
+              new Request(new URL(req.url!, 'http://localhost'), { method: req.method }),
+            );
+            res.writeHead(response.status, Object.fromEntries(response.headers));
+            res.end(Buffer.from(await response.arrayBuffer()));
+          } catch (error) {
+            next(error);
+          }
+        });
+      },
+    },
     react(),
     tailwindcss(),
     visualizer({
